@@ -1,0 +1,162 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flour and Flirtation"><meta name="theme-color" content="#211a26">
+<title>Flour and Flirtation</title>
+<meta name="claude:search" content="A romance logic puzzle game in three chapters. The player uses clues to place six to eight characters on a floor plan, one per row and column, to reveal the story. Pastel bakery styling; a grid deduction puzzle.">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#eef4f0;--ink:#33223a;--card:#fff;--berry:#a62e63;--r0:#e5ddf2;--r1:#ebe9ee;--e2:#d8d5de;--r2:#f5e8c4;--r3:#dbe7f3;--r4:#f5dde2;--r5:#dfeae2;--s:#0002;--grid:#0006;--woodl:#9a5b38;--wood:#7a4429;--cloth:#fbf3ea;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#211a26;--ink:#f3eaf2;--card:#332a3a;--berry:#f08ab5;--r0:#473a5c;--r1:#3b3a40;--e2:#4c4a52;--r2:#57492c;--r3:#37475c;--r4:#59373f;--r5:#3e4b47;--s:#fff3;--grid:#fff6;--woodl:#c08458;--wood:#8a5537;--cloth:#eadfd6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#211a26;--ink:#f3eaf2;--card:#332a3a;--berry:#f08ab5;--r0:#473a5c;--r1:#3b3a40;--e2:#4c4a52;--r2:#57492c;--r3:#37475c;--r4:#59373f;--r5:#3e4b47;--s:#fff3;--grid:#fff6;--woodl:#c08458;--wood:#8a5537;--cloth:#eadfd6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,sans-serif}
+html,body{height:100%}main{max-width:460px;height:100%;margin:auto;padding:0 6px;display:flex;flex-direction:column}
+header{display:flex;gap:6px;align-items:center;min-height:40px}header h2{flex:1;margin:0;font-size:17px}header .p,#all{margin:0;padding:3px 10px}
+#grid{display:grid;border:3px solid var(--ink);aspect-ratio:1;width:max(288px,min(100%,calc(100dvh - 230px)));max-width:100%;margin:0 auto;flex:none}
+#chips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}#chips .p{margin:0;padding:0 2px;min-height:36px;font-size:13px;line-height:1.15;white-space:pre-line}
+#panel{flex:1;min-height:90px;overflow:auto}#panel ul{margin:2px 0;line-height:1.35}#all{float:right;font-size:12px;margin-left:8px}#note,#msg{margin:2px 0}
+.sheet{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 20px)}.sheet>div,.sheet>p,.sheet>h2,.sheet>button{max-width:420px}
+#menu .p{display:block;width:100%;margin:0 0 10px;padding:12px}
+h1,h2{font-family:'Young Serif',serif;font-weight:400;margin:0 0 6px;color:var(--berry)}
+.c{min-width:0;min-height:0;border:1px solid var(--grid);color:var(--ink);position:relative;font:22px/1 sans-serif;padding:0;cursor:pointer}
+.c small{position:absolute;bottom:3px;left:0;right:0;font:9px/1 Nunito,sans-serif}.c.f{padding-top:11px}
+.r2,.r3,.r4,.r5{background:radial-gradient(var(--s) 1px,transparent 1.5px) 0 0/11px 13px var(--r2)}.r3{background-color:var(--r3)}.r4{background-color:var(--r4)}.r5{background-color:var(--r5)}
+.r0{background:repeating-linear-gradient(45deg,var(--s) 0 1px,transparent 1px 5px) var(--r0)}.r1{background:repeating-conic-gradient(var(--e2) 0 25%,var(--r1) 0 50%) 0 0/66.67% 66.67%}
+.art{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;pointer-events:none}.f .art{top:10px;height:calc(100% - 10px)}.dim{opacity:.45}.c b,.c em{position:relative;font-style:normal}
+.w,.d{position:absolute;z-index:1;border:1px solid var(--cloth)}.w{background:#7cc4e8}.d{background:var(--woodl)}
+#key{display:flex;flex-wrap:wrap;gap:10px}#key span{text-align:center;font-size:13px}#key svg{display:block;width:44px;height:44px;fill:none;stroke-linecap:round}
+.c b{font:700 13px Nunito,sans-serif;background:var(--ink);color:var(--bg);border-radius:9px;padding:3px 5px}
+button{font:700 14px Nunito,sans-serif;color:var(--ink)}
+.p{background:var(--card);border:2px solid transparent;border-radius:20px;padding:6px 12px;margin:0 4px 6px 0}
+.p[aria-pressed=true]{border-color:var(--berry)}.p.placed{background:var(--ink);color:var(--bg)}li{margin-bottom:4px;cursor:pointer}li.done{text-decoration:line-through;opacity:.5}
+ul{padding-left:18px}#msg{font-weight:700}
+</style></head><body><main>
+<header><h2 id="ht"></h2><button class="p" id="gb">Guess</button><button class="p" id="mb" aria-label="Menu">☰</button></header>
+<div id="grid"></div><div id="chips"></div>
+<div id="panel"><button class="p" id="all"></button><p id="msg" aria-live="polite"></p><p id="note"></p><ul id="clues"></ul></div>
+<div class="sheet" id="intro" hidden><h1>Flour and Flirtation</h1><h2 id="h"></h2><p id="story"></p><p>Everyone has their own row and column. “Next to” means directly up, down, left or right, in the same room. Tables and plants can’t be stood on. Clara has no clues: she takes the last space, alone in a room with exactly one person. Windows are blue panes and doors are wooden panels; “by” one means it is on the edge of that square. Tap a clue to cross it off.</p><div id="key"></div><p><button class="p close">Back to the puzzle</button></p></div>
+<div class="sheet" id="menu" hidden><h2>Menu</h2><button class="p" id="check">Check my answer</button><button class="p" id="clear">Clear board</button><button class="p" id="about">Story and rules</button><button class="p" id="new">New story</button><button class="p close">Back to the puzzle</button></div>
+<div class="sheet" id="gs" hidden><div id="guess" aria-live="polite"></div><p><button class="p close">Back to the puzzle</button></p></div>
+</main><script>
+const $=i=>document.getElementById(i),R=()=>Math.random(),shuf=a=>{for(let i=a.length-1;i>0;i--){let j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const men=['Theo','Jasper','Rowan'];let women=['Vivian','Margot'],ppl=[...men,...women,'Clara'];
+let N=ppl.length; // grid size = number of characters, heroine last
+const rooms=['shop','kitchen','pantry','patio','cellar','garden','office','porch','loft'],things={table:['<circle cx="24" cy="25" r="16" fill="#0003"/><circle cx="22" cy="22" r="16" fill="var(--cloth)" stroke="var(--wood)" stroke-width="2.5"/><circle cx="22" cy="22" r="5" fill="#b4566b"/>',1],
+plant:['<path fill="#5f9e5a" d="M22 27C8 26 6 16 8 11c9 1 14 7 14 16zM23 27c14-1 16-11 14-16-9 1-14 7-14 16zM22 27c-8-9-6-18 0-23 6 5 8 14 0 23z"/><path fill="#c56f48" d="M12 26h21v4h-2l-3 12H17l-3-12h-2z"/>',1],
+chair:['<g stroke="var(--woodl)" stroke-width="3"><path d="M14 26V14a8.5 8.5 0 0 1 17 0V26M22.5 7V26M15 28V40M30 28V40"/><rect x="12" y="26" width="21" height="6" rx="2" fill="var(--woodl)"/></g>',0],
+rug:['<rect x="6" y="9" width="33" height="27" rx="2" fill="#b4566b"/><rect x="10" y="13" width="25" height="19" stroke="#5b2a86" stroke-width="2"/><path stroke="#b4566b" stroke-width="1.5" d="M3 12h3M3 17h3M3 22h3M3 27h3M3 33h3M39 12h3M39 17h3M39 22h3M39 27h3M39 33h3"/>',0],
+stepladder:['<g stroke="#848e98"><path stroke-width="3.5" d="M17 8L7 40M28 8L38 40"/><path stroke-width="3" d="M14.5 17h16M12 25h21M9.5 33h26"/><path stroke-width="5" d="M15 7h15"/></g>',0]};
+const row=i=>i/N|0,col=i=>i%N;
+const adj=(a,b)=>Math.abs(row(a)-row(b))+Math.abs(col(a)-col(b))==1;
+let love,rival,ch,P,sel,put,xs,marks,pencil,every=false;
+const open=id=>{for(const x of['intro','menu','gs'])$(x).hidden=x!=id;if(id)$(id).scrollTop=0};
+// Room layouts: each returns one room number per square. Any connected shapes work.
+function rects(k){for(;;){const r=[[0,0,N,N]];
+ while(r.length<k){const big=r.filter(([,,w,h])=>w>3||h>3);if(!big.length)break;
+  const q=big[R()*big.length|0],[x,y,w,h]=q,tall=h>3&&(w<4||R()<.5),cut=2+(R()*((tall?h:w)-3)|0);
+  r.splice(r.indexOf(q),1,...(tall?[[x,y,w,cut],[x,y+cut,w,h-cut]]:[[x,y,cut,h],[x+cut,y,w-cut,h]]))}
+ if(r.length==k)return[...Array(N*N).keys()].map(i=>r.findIndex(([x,y,w,h])=>col(i)>=x&&col(i)<x+w&&row(i)>=y&&row(i)<y+h))}}
+function grown(k){for(;;){const room=Array(N*N).fill(-1);shuf([...room.keys()]).slice(0,k).forEach((c,r)=>room[c]=r);
+ for(let left=N*N-k;left;left--){const edge=[];room.forEach((r,i)=>{if(r<0)room.forEach((q,j)=>{if(q>=0&&adj(i,j))edge.push([i,q])})});const[i,q]=edge[R()*edge.length|0];room[i]=q}
+ if(room.every(r=>room.filter(q=>q==r).length>=4))return room}}
+function floor(layout){const room=layout(),all=[...Array(N*N).keys()],line=[...Array(N).keys()];
+ const obj={};shuf([...all]).slice(0,Math.round(N*N*.3)).forEach((c,k)=>obj[c]=Object.keys(things)[k%5]);const wins=shuf(line.map(i=>[i,'top']).concat(line.flatMap(r=>[[r*N,'left'],[r*N+N-1,'right']]))).slice(0,N-1);
+ const seen=new Set,doors=shuf([...room.keys()].flatMap(i=>[[i,'right',i+1],[i,'bottom',i+N]]).filter(([i,s,j])=>j<N*N&&adj(i,j)&&room[i]!=room[j])).filter(([i,s,j])=>{const k=room[i]+'-'+room[j];return !seen.has(k)&&seen.add(k)});
+ const near={window:new Set(wins.map(w=>w[0])),door:new Set(doors.flatMap(d=>[d[0],d[2]]))};
+ return{room,obj,wins,doors,near}}
+function solveable(clues,free){
+ const others=[...Array(N-1).keys()];
+ let d=others.map(p=>new Set(free.filter(c=>clues.every(k=>k.p!=p||!k.one||k.one(c))))),changed=true;
+ const keep=(p,f)=>{for(const c of d[p])if(!f(c)){d[p].delete(c);changed=true}};
+ while(changed){changed=false;
+  for(let p of others)for(const line of[row,col]){
+   const s=new Set([...d[p]].map(line));
+   if(s.size==1)for(let q of others)if(q!=p)keep(q,c=>!s.has(line(c)))}
+  for(const k of clues)if(k.two){keep(k.p,c=>[...d[k.q]].some(e=>k.two(c,e)&&row(c)!=row(e)&&col(c)!=col(e)));
+   keep(k.q,e=>[...d[k.p]].some(c=>k.two(c,e)&&row(c)!=row(e)&&col(c)!=col(e)))}
+ }
+ return d.every(s=>s.size==1)}
+// Suspects the player can rule out from room statements alone, because they are known to share a room.
+function ruledOut(clues,suspects){const up={},find=x=>up[x]?find(up[x]):x;
+ for(const k of clues){const m=k.text.match(/was in the (\w+)|shared a room with (\w+)/);if(!m)continue;const a=find(ppl[k.p]),b=find(m[1]?'room:'+m[1]:m[2]);if(a!=b)up[a]=b}
+ return suspects.filter(s=>ppl.some(n=>n!=s&&find(n)==find(s))).length}
+function make(ok,layout=()=>rects(4)){
+ for(let t=0;t<3000;t++){
+  const F=floor(layout),{room,obj,near:by}=F,cols=shuf([...Array(N).keys()]),cells=shuf(cols.map((c,r)=>r*N+c));
+  if(cells.some(c=>obj[c]&&things[obj[c]][1]))continue;
+  const others=[...Array(N-1).keys()],mates=others.filter(p=>room[cells[p]]==room[cells[N-1]]);
+  if(mates.length!=1||!ok(ppl[mates[0]]))continue;
+  const free=[...Array(N*N).keys()].filter(c=>!obj[c]||!things[obj[c]][1]);
+  let all=[];
+  for(let p of others){const c=cells[p],n=ppl[p];
+   const one=(text,f,w)=>all.push({p,text,one:f,w});
+   one(`${n} was in the ${rooms[room[c]]}.`,x=>room[x]==room[c],2);
+   for(const o in things){const near=x=>Object.keys(obj).some(k=>obj[k]==o&&adj(x,+k)&&room[x]==room[k]);
+    if(near(c))one(`${n} was next to a ${o}.`,near,2)}
+   if(obj[c])one(`${n} was on a ${obj[c]}.`,x=>obj[x]==obj[c],2);
+   for(const f in by)if(by[f].has(c))one(`${n} was by a ${f}.`,x=>by[f].has(x),1);
+   for(let q of others)if(q!=p){const e=cells[q],m=ppl[q];
+    const two=(text,f)=>all.push({p,q,text,two:f,w:1});
+    for(const[line,word]of[[row,'row north'],[col,'column west']])if(line(e)-line(c)==1)two(`${n} was exactly one ${word} of ${m}.`,(x,y)=>line(y)-line(x)==1);
+    if(row(c)<row(e))two(`${n} was somewhere north of ${m}.`,(x,y)=>row(x)<row(y));
+    if(room[c]==room[e])two(`${n} shared a room with ${m}.`,(x,y)=>room[x]==room[y])}
+  }
+  all=shuf(all).sort((a,b)=>a.w-b.w);
+  // Always leave at least two suspects open.
+  const suspects=others.map(p=>ppl[p]).filter(ok),kept=[];
+  for(const k of all)if(ruledOut([...kept,k],suspects)<=suspects.length-2)kept.push(k);
+  all=kept;
+  if(!solveable(all,free))continue;
+  for(const k of[...all]){const rest=all.filter(x=>x!=k);
+   if(rest.some(x=>x.p==k.p)&&solveable(rest,free))all=rest}
+  return{room,obj,wins:F.wins,doors:F.doors,cells,mate:ppl[mates[0]],clues:shuf(all)}
+ }}
+const chapters=[
+ ['1. The meet-cute',()=>'The holiday rush is on at Clara’s bakery when the lights go out. Who is she alone with when they come back?',n=>men.includes(n),n=>{love=n;return`It’s ${n}, holding the last cinnamon bun and looking at Clara as if she were sweeter.`}],
+ ['2. The rival',()=>`Things were going so well with ${love}. Bianca has just moved to town. Then someone cornered Clara to say she has plans for him. Who?`,n=>women.includes(n),n=>{rival=n;return`${n} smiles coolly. “${love} always comes back to me.” Clara drops a whisk.`}],
+ ['3. The grand gesture',()=>`${love} is leaving on the evening train, believing Clara doesn’t care. Alex, an old friend, has just arrived for the holidays. One person can set things right. Who finds her alone?`,n=>n!=love&&n!=rival,n=>`${n} tells Clara everything: ${rival} made it all up. Clara runs to the station, flour still on her nose. ${love} hasn’t boarded. “I was hoping you’d come,” he says. The end.`]];
+function cast(i){women=['Vivian','Margot',...(i?['Bianca']:[])];ppl=[...men,...women,...(i==2?['Alex']:[]),'Clara'];N=ppl.length}
+const layouts=[rects,grown].flatMap(f=>[4,5,6].map(k=>()=>f(k)));let lay=-1;const nextLayout=()=>layouts[lay=lay<0?R()*layouts.length|0:(lay+1+(R()*(layouts.length-1)|0))%layouts.length];
+function start(i){ch=i;cast(i);P=make(chapters[i][2],nextLayout());if(!P){$('msg').textContent='That board didn’t come together. Tap New story.';open();return}
+ put={};xs=new Set;marks={};pencil=true;sel=0;guessed='';done=false;every=false;show([]);open('intro')}
+function show(struck){open();$('h').textContent=$('ht').textContent=chapters[ch][0];$('story').textContent=chapters[ch][1]();$('msg').textContent='';
+ $('clues').innerHTML='';P.clues.forEach((k,j)=>{const l=document.createElement('li');l.textContent=k.text.replace(/in the (patio|porch)/,'on the $1');if(struck[j])l.className='done';l.onclick=()=>{l.classList.toggle('done');save()};$('clues').append(l)});offer();if(guessed)wrong();draw();if(done)reveal()}
+// Progress is kept in this browser. If storage is blocked, the game still plays.
+const KEY='flour-and-flirtation';let guessed='',done=false;
+const wrong=()=>$('guess').textContent=`It isn’t ${guessed}. Finish the grid to find out who it is.`;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,ch,P,love,rival,put,xs:[...xs],marks:Object.fromEntries(Object.entries(marks).map(([c,m])=>[c,[...m]])),pencil,sel,lay,guessed,done,struck:[...document.querySelectorAll('#clues li')].map(l=>l.classList.contains('done'))}))}catch{}}
+function load(){try{const s=JSON.parse((localStorage.getItem(KEY)||'null').replace(/bench/g,'stepladder'));if(s?.v!=1)return false;
+ ({ch,P,love,rival,put,pencil,sel,lay,guessed,done}=s);cast(ch);xs=new Set(s.xs);marks={};for(const c in s.marks)marks[c]=new Set(s.marks[c]);show(s.struck);return true}catch{return false}}
+function offer(){const g=$('guess');g.textContent='Know who it is? You get one guess. ';
+ ppl.slice(0,-1).filter(chapters[ch][2]).forEach(n=>{const b=document.createElement('button');b.className='p';b.textContent=n;b.onclick=()=>{if(n==P.mate)reveal();else{guessed=n;wrong();save()}};g.append(b)})}
+function reveal(){done=true;save();const g=$('guess');open('gs');$('msg').textContent='';g.textContent=chapters[ch][3](P.mate);
+ if(ch<2){const b=document.createElement('button');b.className='p';b.textContent='Next chapter';b.onclick=()=>{start(ch+1)};g.append(document.createElement('br'),b)}}
+function draw(){
+ $('chips').innerHTML='';[...ppl,'✕ Cross out'].forEach((n,i)=>{const b=document.createElement('button');b.className='p';b.textContent=put[i]!=null?'✓ '+n:i==N?'✕ Cross\nout':n;if(put[i]!=null)b.classList.add('placed');b.setAttribute('aria-pressed',sel==i);b.onclick=()=>{sel=i;draw()};$('chips').append(b)});
+ const t=document.createElement('button');t.className='p';t.textContent=pencil?'✏️\nCould be':'📍\nVerdict';t.setAttribute('aria-pressed',pencil);t.onclick=()=>{pencil=!pencil;if(sel==N)sel=0;draw()};$('chips').append(t);
+ const one=!every&&sel<N;let shown=0;
+ [...$('clues').children].forEach((l,j)=>{const k=P.clues[j];l.hidden=one&&k.p!=sel&&k.q!=sel;if(!l.hidden)shown++});
+ $('note').textContent=one&&!shown?(sel==N-1?'Clara has no clues. She takes the last space.':'No clues mention '+ppl[sel]+'.'):'';
+ $('all').textContent=every?'One person':'All clues';
+ $('grid').style.gridTemplateColumns=$('grid').style.gridTemplateRows=`repeat(${N},minmax(0,1fr))`;$('grid').innerHTML='';P.room.forEach((r,i)=>{const b=document.createElement('button'),o=P.obj[i],who=Object.keys(put).find(p=>put[p]==i);
+  b.className='c'+(o?' o':'')+(i==P.room.indexOf(r)?' f':'');b.classList.add('r'+r%6);
+  const top=who!=null?`<b>${ppl[who].slice(0,3)}</b>`:xs.has(i)?'<em>✕</em>':marks[i]?.size?`<em style="display:block;font:700 12px/1.2 Nunito,sans-serif">${[...marks[i]].sort().map(p=>ppl[p][0]).join(' ')}</em>`:'';
+  b.innerHTML=(o?`<svg class="art${top?' dim':''}" viewBox="0 0 45 45">${things[o][0]}</svg>`:'')+top;
+  if(i==[...P.room].indexOf(r))b.innerHTML+=`<small style="top:3px;bottom:auto;font-weight:700">${rooms[r]}</small>`;
+  if(col(i)<N-1&&P.room[i+1]!=r)b.style.borderRight='3px solid var(--ink)';
+  if(row(i)<N-1&&P.room[i+N]!=r)b.style.borderBottom='3px solid var(--ink)';
+  for(const[list,kind]of[[P.wins,'w'],[P.doors,'d']])for(const[c,side]of list)if(c==i){const flat=side=='top'||side=='bottom';
+   b.innerHTML+=`<i class="${kind}" style="${side}:-3px;${flat?'left:20%;right:20%;height:6px':'top:20%;bottom:20%;width:6px'}"></i>`}
+  b.setAttribute('aria-label',`row ${row(i)+1} column ${col(i)+1} ${rooms[r]} ${o||''} ${P.wins.some(w=>w[0]==i)?'window':''} ${P.doors.some(d=>d[0]==i||d[2]==i)?'door':''} ${who!=null?ppl[who]:''} ${[...marks[i]||[]].map(p=>'maybe '+ppl[p]).join(' ')}`);
+  b.onclick=()=>{if(sel==N){if(who!=null)return;xs.has(i)?xs.delete(i):xs.add(i)}else{if(o&&things[o][1])return;if(pencil){if(who!=null)delete put[who];delete put[sel];xs.delete(i);const m=marks[i]||=new Set;m.has(sel)?m.delete(sel):m.add(sel);draw();return}if(who!=null)delete put[who];if(who!=sel){put[sel]=i;xs.delete(i);delete marks[i];Object.values(marks).forEach(m=>m.delete(sel))}}draw()};$('grid').append(b)});save()}
+$('all').onclick=()=>{every=!every;draw()};$('mb').onclick=()=>{disarm();open('menu')};$('gb').onclick=()=>open('gs');$('about').onclick=()=>open('intro');
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>open());
+$('check').onclick=()=>{open();const good=ppl.filter((_,p)=>put[p]==P.cells[p]).length;
+ if(good<N){$('msg').textContent=`${good} of ${N} are in the right place.`;return}
+ reveal()};
+$('clear').onclick=()=>{open();$('msg').textContent='';put={};xs.clear();marks={};document.querySelectorAll('#clues li.done').forEach(l=>l.classList.remove('done'));draw()};
+let armed=0;const disarm=()=>{clearTimeout(armed);armed=0;$('new').textContent='New story'};
+$('new').onclick=()=>{if(armed){disarm();start(0)}else{$('new').textContent='Tap again to confirm';armed=setTimeout(disarm,4000)}};$('key').innerHTML=Object.entries(things).map(([n,[g]])=>`<span><svg viewBox="0 0 45 45">${g}</svg>${n}</span>`).join('');if(!load())start(0);
+document.onkeydown=e=>{const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||e.altKey||!P||!['c','v','x'].includes(k))return;if(k=='x')sel=N;else{pencil=k=='c';if(sel==N)sel=0}draw()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
