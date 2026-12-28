@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Puzzling Romance"><meta name="theme-color" content="#211a26">
 <title>A Puzzling Romance</title>
-<meta name="claude:search" content="A romance logic puzzle game in three chapters. The player uses clues to place six to eight characters on a floor plan, one per row and column, to reveal the story. Pastel bakery styling; a grid deduction puzzle.">
+<meta name="claude:search" content="A romance logic puzzle game in three chapters. The player uses clues to place six to eight characters on a floor plan, one per row and column, to reveal the story. Pastel styling; a grid deduction puzzle.">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;--bg:#eef4f0;--ink:#33223a;--card:#fff;--berry:#a62e63;--r0:#e5ddf2;--r1:#ebe9ee;--e2:#d8d5de;--r2:#f5e8c4;--r3:#dbe7f3;--r4:#f5dde2;--r5:#dfeae2;--s:#0002;--grid:#0006;--woodl:#9a5b38;--wood:#7a4429;--cloth:#fbf3ea;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -25,6 +25,7 @@ h1,h2{font-family:'Young Serif',serif;font-weight:400;margin:0 0 6px;color:var(-
 .art{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;pointer-events:none}.f .art{top:10px;height:calc(100% - 10px)}.dim{opacity:.45}.c b,.c em{position:relative;font-style:normal}
 .w,.d{position:absolute;z-index:1;border:1px solid var(--cloth)}.w{background:#7cc4e8}.d{background:var(--woodl)}
 #key{display:flex;flex-wrap:wrap;gap:10px}#key span{text-align:center;font-size:13px}#key svg{display:block;width:44px;height:44px;fill:none;stroke-linecap:round}
+.c b.yes{background:#1d7a3a;color:#fff}.c b.no{background:#b3261e;color:#fff}.ghost{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.25;font:700 13px Nunito,sans-serif;background:#b3261e;color:#fff;border-radius:9px;padding:3px 5px}.ghost.low{top:auto;bottom:0;transform:translateX(-50%)}
 .c b{font:700 13px Nunito,sans-serif;background:var(--ink);color:var(--bg);border-radius:9px;padding:3px 5px}
 button{font:700 14px Nunito,sans-serif;color:var(--ink)}
 .p{background:var(--card);border:2px solid transparent;border-radius:20px;padding:6px 12px;margin:0 4px 6px 0}
@@ -34,16 +35,24 @@ ul{padding-left:18px}#msg{font-weight:700}
 .c.x{box-shadow:inset 0 0 0 99px #33223a66}.c.x em{color:#a30d18;font-size:24px;font-weight:700}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .c.x{box-shadow:inset 0 0 0 99px #000a}:root:not([data-theme=light]) .c.x em{color:#ff6b5e}}
 :root[data-theme=dark] .c.x{box-shadow:inset 0 0 0 99px #000a}:root[data-theme=dark] .c.x em{color:#ff6b5e}
+select{font:700 16px Nunito,sans-serif;padding:6px}
 </style></head><body><main>
-<header><h2 id="ht"></h2><button class="p" id="check">Check</button><button class="p" id="gb">Guess</button><button class="p" id="mb" aria-label="Menu">☰</button></header>
+<header><h2 id="ht"></h2><button class="p" id="check">Final answer</button><button class="p" id="mb" aria-label="Menu">☰</button></header>
 <div id="grid"></div><div id="chips"></div>
 <div id="panel"><button class="p" id="all"></button><p id="msg" aria-live="polite"></p><p id="note"></p><ul id="clues"></ul></div>
-<div class="sheet" id="intro" hidden><h1>A Puzzling Romance</h1><h2 id="h"></h2><p id="story"></p><p>Everyone has their own row and column. “Next to” means directly up, down, left or right, in the same room. Tables and plants can’t be stood on. Clara has no clues: she takes the last space, alone in a room with exactly one person. Windows are blue panes and doors are wooden panels; “by” one means it is on the edge of that square. Tap a clue to cross it off.</p><div id="key"></div><p><button class="p close">Back to the puzzle</button></p></div>
-<div class="sheet" id="menu" hidden><h2>Menu</h2><button class="p" id="clear">Clear board</button><button class="p" id="about">Story and rules</button><button class="p" id="new">New story</button><button class="p close">Back to the puzzle</button></div>
+<div class="sheet" id="intro" hidden><h1>A Puzzling Romance</h1><h2 id="h"></h2><p id="story"></p><p id="who"></p><p><button class="p close">Back to the puzzle</button></p></div>
+<div class="sheet" id="menu" hidden><h2>Menu</h2><button class="p" id="clear">Clear board</button><button class="p" id="about">Story</button><button class="p" id="how">Rules</button><button class="p" id="new">New story</button><button class="p close">Back to the puzzle</button></div>
+<div class="sheet" id="setup" hidden><h2 id="st">New story</h2>
+<p><label>Your star is <select id="sg"><option value="f">a woman</option><option value="m">a man</option></select></label></p>
+<p><label>Interested in <select id="sw"><option value="m">men</option><option value="f">women</option></select></label></p>
+<p><label>Romance <select id="sy"><option value="0">choose one</option><option value="1">why choose?</option></select></label></p>
+<p><button class="p" id="go">Start story</button><button class="p close">Back to the puzzle</button></p>
+<h2>Rules</h2><p>Everyone has their own row and column. “Next to” means directly up, down, left or right, in the same room. Tables and plants can’t be stood on. The star of the story has no clues and takes the last space, alone in a room with exactly one person. Windows are blue panes and doors are wooden panels; “by” one means it is on the edge of that square. Tap a clue to cross it off. You get one final answer per board, and every miss changes the ending.</p><div id="key"></div></div>
 <div class="sheet" id="gs" hidden><div id="guess" aria-live="polite"></div><p><button class="p close" id="back">Back to the puzzle</button></p></div>
 </main><script>
 const $=i=>document.getElementById(i),R=()=>Math.random(),shuf=a=>{for(let i=a.length-1;i>0;i--){let j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const men=['Theo','Jasper','Rowan'];let women=['Vivian','Margot'],ppl=[...men,...women,'Clara'];
+const men=['Theo','Jasper','Rowan','Elias','Felix','Hugo'],women=['Vivian','Margot','Bianca','Ivy','Nora','Hazel'];
+let cfg={g:'f',want:'m',why:false},cards=[0,0,0],picks=[],misses=0,ppl=['Theo','Jasper','Rowan','Vivian','Margot','Clara'];
 let N=ppl.length; // grid size = number of characters, heroine last
 const rooms=['shop','kitchen','pantry','patio','cellar','garden','office','porch','loft'],things={table:['<circle cx="24" cy="25" r="16" fill="#0003"/><circle cx="22" cy="22" r="16" fill="var(--cloth)" stroke="var(--wood)" stroke-width="2.5"/><circle cx="22" cy="22" r="5" fill="#b4566b"/>',1],
 plant:['<path fill="#5f9e5a" d="M22 27C8 26 6 16 8 11c9 1 14 7 14 16zM23 27c14-1 16-11 14-16-9 1-14 7-14 16zM22 27c-8-9-6-18 0-23 6 5 8 14 0 23z"/><path fill="#c56f48" d="M12 26h21v4h-2l-3 12H17l-3-12h-2z"/>',1],
@@ -52,8 +61,8 @@ rug:['<rect x="6" y="9" width="33" height="27" rx="2" fill="#b4566b"/><rect x="1
 stepladder:['<g stroke="#848e98"><path stroke-width="3.5" d="M17 8L7 40M28 8L38 40"/><path stroke-width="3" d="M14.5 17h16M12 25h21M9.5 33h26"/><path stroke-width="5" d="M15 7h15"/></g>',0]};
 const row=i=>i/N|0,col=i=>i%N;
 const adj=(a,b)=>Math.abs(row(a)-row(b))+Math.abs(col(a)-col(b))==1;
-let love,rival,ch,P,sel,put,xs,marks,pencil,every=false;
-const open=id=>{for(const x of['intro','menu','gs'])$(x).hidden=x!=id;if(id)$(id).scrollTop=0};
+let ch,P,sel,put,xs,marks,pencil,every=false;
+const open=id=>{for(const x of['intro','menu','gs','setup'])$(x).hidden=x!=id;if(id)$(id).scrollTop=0};
 // Room layouts: each returns one room number per square. Any connected shapes work.
 function rects(k){for(;;){const r=[[0,0,N,N]];
  while(r.length<k){const big=r.filter(([,,w,h])=>w>3||h>3);if(!big.length)break;
@@ -115,52 +124,81 @@ function make(ok,layout=()=>rects(4)){
    if(rest.some(x=>x.p==k.p)&&solveable(rest,free))all=rest}
   return{room,obj,wins:F.wins,doors:F.doors,cells,mate:ppl[mates[0]],clues:shuf(all)}
  }}
-const chapters=[
- ['1. The meet-cute',()=>'The holiday rush is on at Clara’s bakery when the lights go out. Who is she alone with when they come back?',n=>men.includes(n),n=>{love=n;return`It’s ${n}, holding the last cinnamon bun and looking at Clara as if she were sweeter.`}],
- ['2. The rival',()=>`Things were going so well with ${love}. Bianca has just moved to town. Then someone cornered Clara to say she has plans for him. Who?`,n=>women.includes(n),n=>{rival=n;return`${n} smiles coolly. “${love} always comes back to me.” Clara drops a whisk.`}],
- ['3. The grand gesture',()=>`${love} is leaving on the evening train, believing Clara doesn’t care. Alex, an old friend, has just arrived for the holidays. One person can set things right. Who finds her alone?`,n=>n!=love&&n!=rival,n=>`${n} tells Clara everything: ${rival} made it all up. Clara runs to the station, flour still on her nose. ${love} hasn’t boarded. “I was hoping you’d come,” he says. The end.`]];
-function cast(i){women=['Vivian','Margot',...(i?['Bianca']:[])];ppl=[...men,...women,...(i==2?['Alex']:[]),'Clara'];N=ppl.length}
+// Each chapter draws its own card, so no card may mention another. L love interest, R rival, X answer, H protagonist.
+const meet=[['Blackout','The lights go out at the bakery. Who is {H} alone with when they return?','{X}, close enough that {H} can smell cedar soap.'],
+ ['Snowstorm','The roads to the mountain inn close. Who is sharing the only warm room with {H}?','{X}, who offers half the blanket.'],
+ ['Double booking','Someone else has a key to {H}’s vineyard cottage. Who?','{X}, fresh from the shower and in no hurry to find a shirt.']];
+const foe=[['The photo','At the holiday market, who shows {H} an old picture of {L}?','{X} smiles. “Didn’t {L} mention me?”'],
+ ['The jacket','Who turns up at the costume party wearing {L}’s jacket?','It’s {X}. “I must give this back. Or not.”'],
+ ['The rumor','At the garden party, who whispers that {L} never stays past spring?','{X}, smiling over a glass of champagne.']];
+const spark=[['Dance lesson','The ballroom dance lesson is under way. Who cuts in?','{X}, whose hand stays put after the music stops.'],
+ ['Night swim','{H} isn’t the only one swimming in the lake tonight. Who else is?','{X}, who suggests staying in a while.'],
+ ['Last table','The café is full. Who asks to share {H}’s table?','{X}, whose knee finds {H}’s and stays there.']];
+const gesture=[['Bake-off','The bake-off cake collapses. Who comes to help?','The blue ribbon is {H}’s.','A fruitcake takes the ribbon.'],
+ ['Gallery opening','{H}’s paintings are stuck across town before the gallery opens. Who has a truck?','Every piece sells.','The only buyer is {H}’s aunt.'],
+ ['Charity auction','The auctioneer loses their voice at the library fundraiser. Who steps in?','The library is saved.','The total falls short.']];
+const endings=[['{L} kisses {H} in front of everyone. Happily ever after.','{L} takes {H} home to celebrate what they do have.','{L} has second thoughts and asks for time.','{L} says goodbye, and {H} is left heartbroken.'],
+ ['All three claim a kiss, and nobody minds waiting. Happily ever after.','All three take {H} home for consolation.','{P} has second thoughts about sharing.','The suitors drift away, one by one, and {H} is left heartbroken.']];
+const pool=()=>cfg.want=='m'?men:women,suitors=()=>pool().slice(0,3),rivals=()=>cfg.g==cfg.want?pool().slice(3):(cfg.g=='m'?men:women).slice(0,3);
+function cast(i){const hero=cfg.g=='f'?'Clara':'Callum';
+ ppl=cfg.why?pool().slice(0,i?6:5):[...suitors(),...rivals().slice(0,i?3:2)];
+ if(i==2)ppl.push('Alex');ppl.push(hero);N=ppl.length}
+// Who could be the answer in chapter i.
+const eligible=i=>n=>n!=ppl[N-1]&&(cfg.why?!picks.slice(0,i).includes(n):i==0?suitors().includes(n):i==1?rivals().includes(n):n!=picks[0]&&n!=picks[1]);
+const card=i=>(i==0?meet:i==2?gesture:cfg.why?spark:foe)[cards[i]];
+const fill=(t,x)=>t.replace(/{(\w)}/g,(m,k)=>({H:ppl[N-1],L:picks[0],R:picks[1],X:x,P:picks[0]})[k]);
+const mark=n=>{const known=picks.slice(0,done?ch+1:ch),j=known.indexOf(n);return j<0?'':!cfg.why&&j==1?'🗡️':j==2&&!cfg.why?'':'❤️'};
 const layouts=[rects,grown].flatMap(f=>[4,5,6].map(k=>()=>f(k)));let lay=-1;const nextLayout=()=>layouts[lay=lay<0?R()*layouts.length|0:(lay+1+(R()*(layouts.length-1)|0))%layouts.length];
-function start(i){ch=i;cast(i);P=make(chapters[i][2],nextLayout());if(!P){$('msg').textContent='That board didn’t come together. Tap New story.';open();return}
- put={};xs=new Set;marks={};pencil=true;sel=0;guessed='';done=false;every=false;show([]);open('intro')}
-function show(struck){open();$('h').textContent=$('ht').textContent=chapters[ch][0];$('story').textContent=chapters[ch][1]();$('msg').textContent='';
- $('clues').innerHTML='';P.clues.forEach((k,j)=>{const l=document.createElement('li');l.textContent=k.text.replace(/in the (patio|porch)/,'on the $1');if(struck[j])l.className='done';l.onclick=()=>{l.classList.toggle('done');save()};$('clues').append(l)});offer();if(guessed)wrong();draw();if(done)reveal()}
+function start(i){ch=i;if(!i){picks=[];misses=0;cards=[0,1,2].map(()=>R()*3|0)}cast(i);P=make(eligible(i),nextLayout());if(!P){$('msg').textContent='That board didn’t come together. Tap New story.';open();return}
+ put={};xs=new Set;marks={};pencil=true;sel=0;done=false;right=0;tried=null;every=false;show([]);open('intro')}
+function show(struck){open();const me=ppl[N-1],names=a=>a.filter(n=>ppl.includes(n)).join(', ');
+ $('h').textContent=$('ht').textContent=ch+1+'. '+card(ch)[0];$('story').textContent=fill(card(ch)[1]);
+ $('who').textContent=`You are ${me}. `+(cfg.why?'Everyone here is a possible suitor.':ch==2?`${picks[0]} is your love interest and ${picks[1]} is the rival. Friends: ${ppl.slice(0,-1).filter(eligible(2)).join(', ')}.`:ch==1?`${picks[0]} is your love interest. Rivals: ${names(rivals())}.`:`Suitors: ${names(suitors())}. Rivals: ${names(rivals())}.`);
+ $('msg').textContent='';
+ $('clues').innerHTML='';P.clues.forEach((k,j)=>{const l=document.createElement('li');l.textContent=k.text.replace(/in the (patio|porch)/,'on the $1');if(struck[j])l.className='done';l.onclick=()=>{l.classList.toggle('done');save()};$('clues').append(l)});draw();if(done)reveal()}
 // Progress is kept in this browser. If storage is blocked, the game still plays.
-const KEY='flour-and-flirtation';let guessed='',done=false;
-const wrong=()=>$('guess').textContent=`It isn’t ${guessed}. Finish the grid to find out who it is.`;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,ch,P,love,rival,put,xs:[...xs],marks:Object.fromEntries(Object.entries(marks).map(([c,m])=>[c,[...m]])),pencil,sel,lay,guessed,done,struck:[...document.querySelectorAll('#clues li')].map(l=>l.classList.contains('done'))}))}catch{}}
-function load(){try{const s=JSON.parse((localStorage.getItem(KEY)||'null').replace(/bench/g,'stepladder'));if(s?.v!=1)return false;
- ({ch,P,love,rival,put,pencil,sel,lay,guessed,done}=s);cast(ch);xs=new Set(s.xs);marks={};for(const c in s.marks)marks[c]=new Set(s.marks[c]);show(s.struck);return true}catch{return false}}
-function offer(){const g=$('guess');g.textContent='Know who it is? You get one guess. ';$('back').hidden=false;
- ppl.slice(0,-1).filter(chapters[ch][2]).forEach(n=>{const b=document.createElement('button');b.className='p';b.textContent=n;b.onclick=()=>{if(n==P.mate)reveal();else{guessed=n;wrong();save()}};g.append(b)})}
-function reveal(){done=true;save();const g=$('guess');open('gs');$('msg').textContent='';g.textContent=chapters[ch][3](P.mate);$('back').hidden=ch==2;
- if(ch<2){const b=document.createElement('button');b.className='p';b.textContent='Next chapter';b.onclick=()=>{start(ch+1)};g.append(document.createElement('br'),b)}else{const b=document.createElement('button');b.className='p';b.textContent='New puzzle';b.onclick=()=>start(0);g.append(document.createElement('br'),b)}}
+const KEY='flour-and-flirtation';let done=false,right=0,tried=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,tried,cfg,cards,picks,misses,right,ch,P,put,xs:[...xs],marks:Object.fromEntries(Object.entries(marks).map(([c,m])=>[c,[...m]])),pencil,sel,lay,done,struck:[...document.querySelectorAll('#clues li')].map(l=>l.classList.contains('done'))}))}catch{}}
+function load(){try{const s=JSON.parse((localStorage.getItem(KEY)||'null').replace(/bench/g,'stepladder'));if(s?.v!=2)return false;
+ ({tried,cfg,cards,picks,misses,right,ch,P,put,pencil,sel,lay,done}=s);cast(ch);xs=new Set(s.xs);marks={};for(const c in s.marks)marks[c]=new Set(s.marks[c]);show(s.struck);return true}catch{return false}}
+function reveal(){const g=$('guess'),x=P.mate,c=card(ch),why=+cfg.why;open('gs');$('msg').textContent='';
+ const add=(t,tag='p')=>{const e=document.createElement(tag);e.textContent=t;g.append(e);return e};g.innerHTML='';
+ add(right==N?'Solved!':`Not this time: ${right} of ${N} were in the right place. The board now shows the solution.`,'h2');
+ if(ch<2)add(fill(c[2],x));else{add(`${x} arrives just in time. `+(why?`${x} stays for a kiss.`:`“Now go find ${picks[0]},” says ${x}.`));
+  add(fill(c[misses?3:2]));add(fill(endings[why][misses]))}
+ const b=add(ch<2?'Next chapter':'New story','button');b.className='p';b.onclick=()=>ch<2?start(ch+1):setup(false)}
+// One final answer per board.
+function answer(){right=ppl.filter((_,p)=>put[p]==P.cells[p]).length;done=true;if(right<N)misses++;picks[ch]=P.mate;
+ tried={...put};put=Object.fromEntries(P.cells.map((c,p)=>[p,c]));xs.clear();marks={};draw();reveal()}
+let armed=0;const disarm=()=>{clearTimeout(armed);armed=0;$('check').textContent=done?'Result':'Final answer'};
 function draw(){
- $('chips').innerHTML='';[...ppl,'✕ Cross out'].forEach((n,i)=>{const b=document.createElement('button');b.className='p';b.textContent=put[i]!=null?'✓ '+n:i==N?'✕ Cross\nout':n;if(put[i]!=null)b.classList.add('placed');b.setAttribute('aria-pressed',sel==i);b.onclick=()=>{sel=i;draw()};$('chips').append(b)});
+ $('chips').innerHTML='';[...ppl,'✕ Cross out'].forEach((n,i)=>{const b=document.createElement('button');b.className='p';b.textContent=i==N?'✕ Cross\nout':(put[i]!=null?'✓ ':'')+mark(n)+n;if(put[i]!=null)b.classList.add('placed');b.setAttribute('aria-pressed',sel==i);b.onclick=()=>{sel=i;draw()};$('chips').append(b)});
  const t=document.createElement('button');t.className='p';t.textContent=pencil?'✏️\nCould be':'📍\nVerdict';t.setAttribute('aria-pressed',pencil);t.onclick=()=>{pencil=!pencil;if(sel==N)sel=0;draw()};$('chips').append(t);
  const one=!every&&sel<N;let shown=0;
  [...$('clues').children].forEach((l,j)=>{const k=P.clues[j];l.hidden=one&&k.p!=sel&&k.q!=sel;if(!l.hidden)shown++});
- $('note').textContent=one&&!shown?(sel==N-1?'Clara has no clues. She takes the last space.':'No clues mention '+ppl[sel]+'.'):'';
+ $('note').textContent=one&&!shown?(sel==N-1?ppl[sel]+' has no clues and takes the last space.':'No clues mention '+ppl[sel]+'.'):'';
  $('all').textContent=every?'One person':'All clues';
  $('grid').style.gridTemplateColumns=$('grid').style.gridTemplateRows=`repeat(${N},minmax(0,1fr))`;$('grid').innerHTML='';P.room.forEach((r,i)=>{const b=document.createElement('button'),o=P.obj[i],who=Object.keys(put).find(p=>put[p]==i);
   b.className='c'+(o?' o':'')+(i==P.room.indexOf(r)?' f':'');b.classList.add('r'+r%6);if(who==null&&xs.has(i))b.classList.add('x');
-  const top=who!=null?`<b>${ppl[who].slice(0,3)}</b>`:xs.has(i)?'<em>✕</em>':marks[i]?.size?`<em style="display:block;font:700 12px/1.2 Nunito,sans-serif">${[...marks[i]].sort().map(p=>ppl[p][0]).join(' ')}</em>`:'';
+  const top=who!=null?`<b class="${done&&tried&&right<N?(tried[who]==i?'yes':'no'):''}">${ppl[who].slice(0,3)}</b>`:xs.has(i)?'<em>✕</em>':marks[i]?.size?`<em style="display:block;font:700 12px/1.2 Nunito,sans-serif">${[...marks[i]].sort().map(p=>ppl[p][0]).join(' ')}</em>`:'';
   b.innerHTML=(o?`<svg class="art${top?' dim':''}" viewBox="0 0 45 45">${things[o][0]}</svg>`:'')+top;
+  const miss=done&&tried?Object.keys(tried).find(p=>tried[p]==i&&P.cells[p]!=i):null;if(miss!=null)b.innerHTML+=`<span class="ghost${who!=null?' low':''}">${ppl[miss].slice(0,3)}</span>`;
   if(i==[...P.room].indexOf(r))b.innerHTML+=`<small style="top:3px;bottom:auto;font-weight:700">${rooms[r]}</small>`;
   if(col(i)<N-1&&P.room[i+1]!=r)b.style.borderRight='3px solid var(--ink)';
   if(row(i)<N-1&&P.room[i+N]!=r)b.style.borderBottom='3px solid var(--ink)';
   for(const[list,kind]of[[P.wins,'w'],[P.doors,'d']])for(const[c,side]of list)if(c==i){const flat=side=='top'||side=='bottom';
-   b.innerHTML+=`<i class="${kind}" style="${side}:-3px;${flat?'left:20%;right:20%;height:6px':'top:20%;bottom:20%;width:6px'}"></i>`}
+   b.innerHTML+=`<i class="${kind}" style="${side}:${kind=='d'?-7:-3}px;${flat?`left:20%;right:20%;height:${kind=='d'?10:6}px`:`top:20%;bottom:20%;width:${kind=='d'?10:6}px`}"></i>`}
   b.setAttribute('aria-label',`row ${row(i)+1} column ${col(i)+1} ${rooms[r]} ${o||''} ${P.wins.some(w=>w[0]==i)?'window':''} ${P.doors.some(d=>d[0]==i||d[2]==i)?'door':''} ${who!=null?ppl[who]:''} ${[...marks[i]||[]].map(p=>'maybe '+ppl[p]).join(' ')}`);
-  b.onclick=()=>{if(sel==N){if(who!=null)return;xs.has(i)?xs.delete(i):xs.add(i)}else{if(o&&things[o][1])return;if(pencil){if(who!=null)delete put[who];delete put[sel];xs.delete(i);const m=marks[i]||=new Set;m.has(sel)?m.delete(sel):m.add(sel);draw();return}if(who!=null)delete put[who];if(who!=sel){put[sel]=i;xs.delete(i);delete marks[i];Object.values(marks).forEach(m=>m.delete(sel))}}draw()};$('grid').append(b)});save()}
-$('all').onclick=()=>{every=!every;draw()};$('mb').onclick=()=>{disarm();open('menu')};$('gb').onclick=()=>open('gs');$('about').onclick=()=>open('intro');
+  b.onclick=()=>{if(done)return;if(sel==N){if(who!=null)return;xs.has(i)?xs.delete(i):xs.add(i)}else{if(o&&things[o][1])return;if(pencil){if(who!=null)delete put[who];delete put[sel];xs.delete(i);const m=marks[i]||=new Set;m.has(sel)?m.delete(sel):m.add(sel);draw();return}if(who!=null)delete put[who];if(who!=sel){put[sel]=i;xs.delete(i);delete marks[i];Object.values(marks).forEach(m=>m.delete(sel))}}draw()};$('grid').append(b)});disarm();save()}
+$('all').onclick=()=>{every=!every;draw()};$('mb').onclick=()=>open('menu');$('about').onclick=()=>open('intro');
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>open());
-$('check').onclick=()=>{open();const good=ppl.filter((_,p)=>put[p]==P.cells[p]).length;
- if(good<N){$('msg').textContent=`${good} of ${N} are in the right place.`;$('panel').scrollTop=0;return}
- reveal()};
-$('clear').onclick=()=>{open();$('msg').textContent='';put={};xs.clear();marks={};document.querySelectorAll('#clues li.done').forEach(l=>l.classList.remove('done'));draw()};
-let armed=0;const disarm=()=>{clearTimeout(armed);armed=0;$('new').textContent='New story'};
-$('new').onclick=()=>{if(armed){disarm();start(0)}else{$('new').textContent='Tap again to confirm';armed=setTimeout(disarm,4000)}};$('key').innerHTML=Object.entries(things).map(([n,[g]])=>`<span><svg viewBox="0 0 45 45">${g}</svg>${n}</span>`).join('');if(!load())start(0);
+$('check').onclick=()=>{if(done)return reveal();open();if(Object.keys(put).length<N){$('msg').textContent='Place everyone before giving your final answer.';$('panel').scrollTop=0;return}
+ if(armed){disarm();answer()}else{$('check').textContent='Tap again';armed=setTimeout(disarm,4000)}};
+$('clear').onclick=()=>{open();if(done)return;$('msg').textContent='';put={};xs.clear();marks={};document.querySelectorAll('#clues li.done').forEach(l=>l.classList.remove('done'));draw()};
+$('new').onclick=()=>setup(false);$('how').onclick=()=>setup(true);
+function setup(view){for(const[id,v]of[['sg',cfg.g],['sw',cfg.want],['sy',cfg.why?'1':'0']]){$(id).value=v;$(id).disabled=view}$('go').hidden=view;$('st').textContent=view?'Your story':'New story';open('setup')}
+$('go').onclick=()=>{cfg={g:$('sg').value,want:$('sw').value,why:$('sy').value=='1'};start(0)};
+$('key').innerHTML=Object.entries(things).map(([n,[g]])=>`<span><svg viewBox="0 0 45 45">${g}</svg>${n}</span>`).join('');if(!load()){start(0);setup(false)}
 document.onkeydown=e=>{const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||e.altKey||!P||!['c','v','x'].includes(k))return;if(k=='x')sel=N;else{pencil=k=='c';if(sel==N)sel=0}draw()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
